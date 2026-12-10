@@ -17,9 +17,24 @@ function cartView(){
  entries.forEach(([id],i)=>{let y=170+i*101;hit(230,y+55,30,27,'Diminuir '+items[id][0],()=>{cart.set(id,Math.max(0,(cart.get(id)||0)-1));render()});hit(324,y+55,30,27,'Aumentar '+items[id][0],()=>{cart.set(id,(cart.get(id)||0)+1);render()})});
  hit(18,645,354,43,'Continuar para entrega',()=>{if(entries.length)goto(4);else notice('Adicione uma peça para continuar.')});
 }
-function simpleView(kind){let reuse=kind===13;let title=reuse?'Reusar peças':'Descarte consciente';let body=reuse?['Dê uma nova vida às peças.','Explore componentes para reuso.','Disponibilidade é ilustrativa.']:['Dê o destino correto às peças.','Procure um ponto de coleta de','eletrônicos na sua cidade.','Nenhuma coleta é feita aqui.'];let c=body.map((t,i)=>text(25,205+i*31,t,15)).join('');if(reuse)c+=`<rect x="18" y="420" width="354" height="48" rx="14" fill="#237048"/>${text(110,450,'Explorar peças',14,'white',700)}`;paint(title,c);if(reuse)hit(18,420,354,48,'Explorar peças',()=>goto(1));}
+function simpleView(kind){
+ let title=kind===13?'Reusar peças':kind===14?'Descarte consciente':kind===15?'Prepare suas peças':kind===16?'Ponto de coleta':'O que pode descartar';
+ let rows=[];
+ if(kind===13){rows=['Processador para reuso','Placa de vídeo para reuso','Memória RAM para reuso','Gabinete para reuso'];}
+ if(kind===14){rows=['Como preparar as peças','Como achar um ponto de coleta','O que pode ser descartado'];}
+ if(kind===15)rows=['1. Faça cópia dos seus arquivos.','2. Apague seus dados pessoais.','3. Separe e embale com cuidado.'];
+ if(kind===16)rows=['Pesquise pontos de coleta de','eletrônicos na sua cidade.','Confirme antes se aceitam a peça.'];
+ if(kind===17)rows=['Peças de computador e cabos','podem ter coleta especializada.','Confirme os itens com o local.'];
+ let content=text(22,180,kind===13?'Escolha uma peça. Exemplos ilustrativos.':kind===14?'Escolha uma orientação.':'Orientações para uma destinação consciente.',12,'#527467');
+ rows.forEach((label,i)=>{let y=200+i*90;content+=`<rect x="18" y="${y}" width="354" height="73" rx="18" fill="#fff" stroke="#dfeae3"/>${text(34,y+43,label,13,'#173e2e',700)}`;if(kind===13||kind===14)content+=text(340,y+43,'›',21,'#237048',700)});
+ content+=`<rect x="18" y="650" width="354" height="43" rx="14" fill="#237048"/>${text(165,677,'Voltar',14,'white',700)}`;
+ paint(title,content);
+ if(kind===13)rows.forEach((_,i)=>hit(18,200+i*90,354,73,'Ver '+rows[i],()=>detail(i)));
+ if(kind===14)rows.forEach((_,i)=>hit(18,200+i*90,354,73,rows[i],()=>goto(15+i)));
+ hit(18,650,354,43,'Voltar',()=>goto(kind===13||kind===14?0:14));
+}
 render=function(){
- if(page===3){cartView();return} if(page===13||page===14){simpleView(page);return}
+ if(page===3){cartView();return} if(page>=13&&page<=17){simpleView(page);return}
  originalRender();
  if(page===0){hit(140,394,110,112,'Reusar',()=>goto(13));hit(262,394,110,112,'Descartar',()=>goto(14))}
  if(page===2)hit(18,646,354,43,'Adicionar ao carrinho',()=>{cart.set(product,(cart.get(product)||0)+1);goto(3)});
