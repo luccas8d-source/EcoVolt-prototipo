@@ -35,10 +35,11 @@ function cartView(){
  let parts=[]; let entries=[...cart.entries()].filter(([,q])=>q>0);
  if(!entries.length)parts.push(text(22,220,'Seu carrinho está vazio.',15));
  entries.forEach(([id,qty],i)=>{let y=170+i*101;parts.push(`<rect x="18" y="${y}" width="354" height="92" rx="18" fill="#ffffff" stroke="#dfeae3"/>`);parts.push(text(30,y+29,items[id][0],14,'#173e2e',700));parts.push(text(30,y+54,'Valor a definir',11,'#789487'));parts.push(`<rect x="230" y="${y+55}" width="30" height="27" rx="8" fill="#e2f2e7"/><rect x="324" y="${y+55}" width="30" height="27" rx="8" fill="#e2f2e7"/>`);parts.push(text(240,y+74,'−',19));parts.push(text(282,y+74,qty,15,'#173e2e',700));parts.push(text(333,y+74,'+',19));});
- parts.push(`<rect x="18" y="645" width="354" height="43" rx="14" fill="#237048"/>${text(85,673,'Continuar para entrega',14,'white',700)}`);
+ parts.push(`<rect x="18" y="645" width="354" height="43" rx="14" fill="#237048"/>${text(entries.length?85:135,673,entries.length?'Continuar para entrega':'Voltar ao início',14,'white',700)}`);
  paint('Carrinho',parts.join(''));
  entries.forEach(([id],i)=>{let y=170+i*101;hit(230,y+55,30,27,'Diminuir '+items[id][0],()=>{cart.set(id,Math.max(0,(cart.get(id)||0)-1));render()});hit(324,y+55,30,27,'Aumentar '+items[id][0],()=>{notice('Essa peça já está no carrinho.')})});
- hit(18,645,354,43,'Continuar para entrega',()=>{if(entries.length)goto(4);else notice('Adicione uma peça para continuar.')});
+ if(entries.length) hit(18,645,354,43,'Continuar para entrega',()=>goto(4));
+ else hit(18,645,354,43,'Voltar ao início',()=>goto(0));
 }
 function simpleView(kind){
  let title=kind===13?'Reusar peças':kind===14?'Descarte consciente':kind===15?'Prepare suas peças':kind===16?'Ponto de coleta':'O que pode descartar';
