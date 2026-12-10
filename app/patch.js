@@ -1,5 +1,27 @@
 (() => {
 const originalRender = render;
+const originalGoto = goto;
+const historyStack = [];
+goto = function(n) {
+ if (n !== page) historyStack.push({page, product});
+ originalGoto(n);
+};
+function voltarTela() {
+ if (historyStack.length) {
+  const prev=historyStack.pop(); product=prev.product; originalGoto(prev.page);
+ } else if (page===0) {
+  location.href='index.html?login=1';
+ } else {
+  originalGoto(0);
+ }
+}
+function botaoVoltar() {
+ const svg=document.querySelector('#stage svg');
+ if(!svg)return;
+ const title=[...svg.querySelectorAll('text')].find(t=>t.getAttribute('x')==='22' && t.getAttribute('y')==='54');
+ if(title)title.textContent='‹  Voltar';
+ hit(10,30,135,37,'Voltar para tela anterior',voltarTela);
+}
 const cart = new Map();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const text = (x,y,t,size=13,fill='#173e2e',weight=400) => `<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" fill="${fill}" font-weight="${weight}">${esc(t)}</text>`;
@@ -31,15 +53,16 @@ function simpleView(kind){
  paint(title,content);
  if(kind===13)rows.forEach((_,i)=>hit(18,200+i*90,354,73,'Ver '+rows[i],()=>detail(i)));
  if(kind===14)rows.forEach((_,i)=>hit(18,200+i*90,354,73,rows[i],()=>goto(15+i)));
- hit(18,650,354,43,'Voltar',()=>goto(kind===13||kind===14?0:14));
+ hit(18,650,354,43,'Voltar',voltarTela);
 }
 render=function(){
- if(page===3){cartView();return} if(page>=13&&page<=17){simpleView(page);return}
+ if(page===3){cartView();botaoVoltar();return} if(page>=13&&page<=17){simpleView(page);botaoVoltar();return}
  originalRender();
  if(page===0){hit(140,394,110,112,'Reusar',()=>goto(13));hit(262,394,110,112,'Descartar',()=>goto(14))}
  if(page===2)hit(18,646,354,43,'Adicionar ao carrinho',()=>{cart.set(product,(cart.get(product)||0)+1);goto(3)});
  if(page===6||page===7){const total=[...cart.values()].reduce((a,b)=>a+b,0);textAt(document.querySelector('#stage svg'),'350',page===6?'273':'433',total+' '+(total===1?'item':'itens'))}
  if(page===12&&favs.size){let svg=document.querySelector('#stage svg');svg.querySelectorAll('text').forEach(t=>{if(/Tudo pronto para guardar|Seus favoritos começam vazios|Toque no robô vazado|para ela aparecer aqui/.test(t.textContent))t.remove()})}
+ botaoVoltar();
 };
 render();
 })();
