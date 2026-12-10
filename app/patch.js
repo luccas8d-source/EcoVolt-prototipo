@@ -23,6 +23,7 @@ function botaoVoltar() {
  hit(10,30,135,37,'Voltar para tela anterior',voltarTela);
 }
 const cart = new Map();
+const entrega = {cep:"", endereco:""};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const text = (x,y,t,size=13,fill='#173e2e',weight=400) => `<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" fill="${fill}" font-weight="${weight}">${esc(t)}</text>`;
 function paint(title, content) {
@@ -36,7 +37,7 @@ function cartView(){
  entries.forEach(([id,qty],i)=>{let y=170+i*101;parts.push(`<rect x="18" y="${y}" width="354" height="92" rx="18" fill="#ffffff" stroke="#dfeae3"/>`);parts.push(text(30,y+29,items[id][0],14,'#173e2e',700));parts.push(text(30,y+54,'Valor a definir',11,'#789487'));parts.push(`<rect x="230" y="${y+55}" width="30" height="27" rx="8" fill="#e2f2e7"/><rect x="324" y="${y+55}" width="30" height="27" rx="8" fill="#e2f2e7"/>`);parts.push(text(240,y+74,'−',19));parts.push(text(282,y+74,qty,15,'#173e2e',700));parts.push(text(333,y+74,'+',19));});
  parts.push(`<rect x="18" y="645" width="354" height="43" rx="14" fill="#237048"/>${text(85,673,'Continuar para entrega',14,'white',700)}`);
  paint('Carrinho',parts.join(''));
- entries.forEach(([id],i)=>{let y=170+i*101;hit(230,y+55,30,27,'Diminuir '+items[id][0],()=>{cart.set(id,Math.max(0,(cart.get(id)||0)-1));render()});hit(324,y+55,30,27,'Aumentar '+items[id][0],()=>{cart.set(id,(cart.get(id)||0)+1);render()})});
+ entries.forEach(([id],i)=>{let y=170+i*101;hit(230,y+55,30,27,'Diminuir '+items[id][0],()=>{cart.set(id,Math.max(0,(cart.get(id)||0)-1));render()});hit(324,y+55,30,27,'Aumentar '+items[id][0],()=>{notice('Essa peça já está no carrinho.')})});
  hit(18,645,354,43,'Continuar para entrega',()=>{if(entries.length)goto(4);else notice('Adicione uma peça para continuar.')});
 }
 function simpleView(kind){
@@ -58,8 +59,22 @@ function simpleView(kind){
 render=function(){
  if(page===3){cartView();botaoVoltar();return} if(page>=13&&page<=17){simpleView(page);botaoVoltar();return}
  originalRender();
+ document.querySelectorAll('#stage button[aria-label="Voltar"]').forEach(b=>b.remove());
+ if(page===2)document.querySelectorAll('#stage button[aria-label="Adicionar ao carrinho"]').forEach(b=>b.remove());
+ if(page===4){
+  const stage=document.getElementById('stage'), svg=stage.querySelector('svg');
+  stage.querySelectorAll('button[aria-label="Campos de endereço demonstrativos"]').forEach(b=>b.remove());
+  svg.querySelectorAll('text').forEach(t=>{if(t.textContent==='CEP'||t.textContent==='Rua, número e complemento')t.remove()});
+  function campo(label,key,top,placeholder){
+   const input=document.createElement('input');input.setAttribute('aria-label',label);input.placeholder=placeholder;input.value=entrega[key];input.autocomplete='off';
+   if(key==='cep'){input.inputMode='numeric';input.maxLength=9;}
+   Object.assign(input.style,{position:'absolute',left:'11%',top:top,width:'78%',height:'4%',border:'0',outline:'none',background:'transparent',fontSize:'14px',color:'#173e2e',zIndex:'10',fontFamily:'Arial,sans-serif'});
+   input.addEventListener('input',()=>{entrega[key]=input.value});stage.appendChild(input);
+  }
+  campo('CEP','cep','33.4%','CEP');campo('Rua, número e complemento','endereco','39.2%','Rua, número e complemento');
+ }
  if(page===0){hit(140,394,110,112,'Reusar',()=>goto(13));hit(262,394,110,112,'Descartar',()=>goto(14))}
- if(page===2)hit(18,646,354,43,'Adicionar ao carrinho',()=>{cart.set(product,(cart.get(product)||0)+1);goto(3)});
+ if(page===2)hit(18,646,354,43,'Adicionar ao carrinho',()=>{cart.set(product,1);goto(3)});
  if(page===6||page===7){const total=[...cart.values()].reduce((a,b)=>a+b,0);textAt(document.querySelector('#stage svg'),'350',page===6?'273':'433',total+' '+(total===1?'item':'itens'))}
  if(page===12&&favs.size){let svg=document.querySelector('#stage svg');svg.querySelectorAll('text').forEach(t=>{if(/Tudo pronto para guardar|Seus favoritos começam vazios|Toque no robô vazado|para ela aparecer aqui/.test(t.textContent))t.remove()})}
  botaoVoltar();
