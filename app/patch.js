@@ -23,7 +23,8 @@ render=function(){
  originalRender();
  if(page===0){hit(140,394,110,112,'Reusar',()=>goto(13));hit(262,394,110,112,'Descartar',()=>goto(14))}
  if(page===2)hit(18,646,354,43,'Adicionar ao carrinho',()=>{cart.set(product,(cart.get(product)||0)+1);goto(3)});
- if(page===12&&favs.size){let svg=document.querySelector('#stage svg');svg.querySelectorAll('text').forEach(t=>{if(/Tudo pronto para guardar|Seus favoritos começam vazios/.test(t.textContent))t.remove()})}
+ if(page===6||page===7){const total=[...cart.values()].reduce((a,b)=>a+b,0);textAt(document.querySelector('#stage svg'),'350',page===6?'273':'433',total+' '+(total===1?'item':'itens'))}
+ if(page===12&&favs.size){let svg=document.querySelector('#stage svg');svg.querySelectorAll('text').forEach(t=>{if(/Tudo pronto para guardar|Seus favoritos começam vazios|Toque no robô vazado|para ela aparecer aqui/.test(t.textContent))t.remove()})}
 };
 render();
 })();
